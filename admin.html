@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b3b3d">
+<title>حضور مولتينا · لوحة المسؤول</title>
+<link rel="apple-touch-icon" href="https://qeshta-eg.github.io/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08282a;color:#fff6e5;font-family:'Cairo',system-ui,sans-serif;font-size:15px}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(120% 50% at 50% 0%,#0f5257,#08282a 60%);z-index:-1}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 14px 40px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+header img{width:38px;height:38px;border-radius:11px;background:#0b4a4f;padding:3px}
+header .t{font-weight:900;font-size:18px;color:#ffe9a8}
+header .s{font-size:12px;color:#9fc0bf}
+.tabs{display:flex;gap:8px;margin:6px 0 14px;flex-wrap:wrap}
+.tab{padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(216,178,106,.25);color:#cfe4e2;cursor:pointer;font-weight:700;font-size:14px}
+.tab.on{background:linear-gradient(180deg,#e6c684,#c99f4e);color:#3a2a06;border-color:transparent}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(216,178,106,.25);border-radius:16px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px;color:#ffe9a8}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:rgba(255,255,255,.05);border:1px solid rgba(216,178,106,.22);border-radius:14px;padding:12px}
+.tile .n{font-size:26px;font-weight:900;color:#ffe9a8;font-variant-numeric:tabular-nums}
+.tile .l{font-size:12px;color:#9fc0bf}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 8px;text-align:right;border-bottom:1px solid rgba(216,178,106,.14);vertical-align:middle}
+th{color:#9fc0bf;font-weight:700;font-size:12px;white-space:nowrap}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;display:inline-block;margin:1px}
+.p-ok{background:rgba(63,174,134,.22);color:#9ff0c9}
+.p-warn{background:rgba(224,139,78,.22);color:#ffd0a8}
+.p-bad{background:rgba(226,90,90,.22);color:#ffb4a8}
+input,select{padding:10px 12px;border-radius:11px;border:1px solid rgba(216,178,106,.35);background:#0a3234;color:#fff6e5;font-family:inherit;font-size:14px;width:100%}
+button{font-family:inherit;cursor:pointer;font-weight:700;border:0;border-radius:11px;font-size:14px}
+.btn{padding:10px 16px;background:linear-gradient(180deg,#e6c684,#c99f4e);color:#3a2a06}
+.btn.sm{padding:6px 11px;font-size:12.5px}
+.btn.ghost{background:transparent;color:#ffe9a8;border:1px solid rgba(216,178,106,.4)}
+.btn.danger{background:rgba(226,90,90,.18);color:#ffb4a8;border:1px solid rgba(226,90,90,.35)}
+.flex{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:#9fc0bf;font-size:13px}
+.face{width:44px;height:44px;border-radius:10px;object-fit:cover;background:#0b4a4f;border:1px solid rgba(216,178,106,.3)}
+.face.sm{width:34px;height:34px;border-radius:8px}
+.hide{display:none!important}
+#modal{position:fixed;inset:0;background:rgba(4,24,25,.85);display:none;align-items:center;justify-content:center;padding:18px;z-index:60}
+#modal.on{display:flex}
+.mbox{background:#0b4448;border:1px solid rgba(216,178,106,.35);border-radius:18px;padding:18px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.mbox h3{margin:0 0 12px;color:#ffe9a8;font-size:17px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:#9fc0bf;margin-bottom:5px}
+footer{text-align:center;font-size:11px;color:#6f9392;padding-top:20px}
+a{color:#ffe9a8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="https://qeshta-eg.github.io/icon-192.png" alt="">
+    <div style="flex:1">
+      <div class="t">حضور وانصراف · لوحة المسؤول</div>
+      <div class="s" id="sub">—</div>
+    </div>
+    <button class="btn ghost sm hide" id="btn-logout">خروج</button>
+  </header>
+
+  <div id="gate" class="hide">
+    <div class="card">
+      <h3>دخول</h3>
+      <p class="muted">ادخل بيوزر المسؤول والباسورد. أول مرة؟ الصفحة هتعرضلك إنشاء حساب المسؤول.</p>
+      <div class="field"><label>اليوزر</label><input id="gu" autocapitalize="none"></div>
+      <div class="field"><label>الباسورد</label><input id="gp" type="password" inputmode="numeric"></div>
+      <button class="btn" id="gbtn">دخول</button>
+      <div class="muted" id="gerr" style="margin-top:8px;color:#ffb4a8"></div>
+    </div>
+    <div class="card hide" id="setup">
+      <h3>أول مرة: حساب المسؤول</h3>
+      <p class="muted">مفيش حساب مسؤول لسه. اعمل واحد من هنا، وبعد كده تدخل بيه من أي جهاز.</p>
+      <div class="field"><label>الاسم</label><input id="su-name" value="زيزو"></div>
+      <div class="field"><label>اليوزر</label><input id="su-user" value="owner" autocapitalize="none"></div>
+      <div class="field"><label>الباسورد (أرقام)</label><input id="su-pin" inputmode="numeric" type="password"></div>
+      <button class="btn" id="su-btn">إنشاء الحساب</button>
+      <div class="muted" id="su-msg" style="margin-top:8px;color:#ffb4a8"></div>
+    </div>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="tabs">
+      <div class="tab on" data-tab="report">التقرير اليومي</div>
+      <div class="tab" data-tab="staff">الموظفين</div>
+      <div class="tab" data-tab="pay">المرتبات</div>
+      <div class="tab" data-tab="branch">الفروع</div>
+    </div>
+
+    <section id="tab-report">
+      <div class="card">
+        <div class="flex">
+          <div style="flex:1;min-width:150px"><label class="muted">اليوم</label><input type="date" id="r-day"></div>
+          <div style="flex:1;min-width:150px"><label class="muted">الفرع</label><select id="r-branch"><option value="">كل الفروع</option></select></div>
+          <button class="btn" id="r-refresh" style="align-self:flex-end">تحديث</button>
+        </div>
+      </div>
+      <div class="grid" id="r-tiles"></div>
+      <div class="card" style="margin-top:14px">
+        <h3>ملخص الموظفين</h3>
+        <div style="overflow:auto"><table id="r-table"><thead><tr>
+          <th>الموظف</th><th>الفرع</th><th>حضور</th><th>انصراف</th><th>ساعات</th><th>ملاحظات</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>سجل التسجيلات (بالصور)</h3>
+        <div style="overflow:auto"><table id="p-table"><thead><tr>
+          <th>الوقت</th><th>الموظف</th><th>النوع</th><th>الصورة</th><th>المسافة</th><th>دقة الموقع</th><th>ملاحظات</th>
+        </tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="tab-staff" class="hide">
+      <div class="card">
+        <div class="flex" style="justify-content:space-between">
+          <h3 style="margin:0">الموظفين</h3>
+          <button class="btn" id="s-add">+ موظف جديد</button>
+        </div>
+      </div>
+      <div class="card"><div style="overflow:auto"><table id="s-table"><thead><tr>
+        <th>الصورة</th><th>الاسم</th><th>اليوزر</th><th>الفرع</th><th>الراتب</th><th>الموبايل</th><th>الحالة</th><th></th>
+      </tr></thead><tbody></tbody></table></div></div>
+    </section>
+
+    <section id="tab-pay" class="hide">
+      <div class="card">
+        <div class="flex">
+          <div style="flex:1;min-width:160px"><label class="muted">الشهر</label><input type="month" id="p-month"></div>
+          <div style="flex:0 0 auto"><label class="muted">عدد أيام الشهر للحساب</label><input id="p-div" type="number" style="width:110px"></div>
+          <button class="btn" id="p-refresh" style="align-self:flex-end">احسب</button>
+          <button class="btn ghost" id="p-savediv" style="align-self:flex-end">حفظ عدد الأيام</button>
+        </div>
+        <p class="muted" style="margin:10px 0 0">اليومية = الراتب ÷ عدد الأيام. الساعة = اليومية ÷ ساعات الشيفت. الإضافي بيتضاف والتأخير بيتخصم بنفس سعر الساعة، والتأخير بيتخصم من الإضافي الأول والباقي من الراتب. السلف والمشتريات بتتخصم من الصافي.</p>
+        <p class="muted" style="margin:6px 0 0">أيام الإجازة محسوبة <b style="color:#ffe9a8">مدفوعة</b> — مش بتتخصم من الراتب. لو عايزها تتخصم، قول.</p>
+      </div>
+      <div class="card"><div style="overflow:auto"><table id="p-table"><thead><tr>
+        <th>الموظف</th><th>حضور</th><th>غياب</th><th>إجازة</th><th>تأخير (س)</th><th>إضافي (س)</th><th>الراتب</th><th>غياب (خ)</th><th>فرق ساعات</th><th>سلف</th><th>مشتريات</th><th>الصافي</th><th></th>
+      </tr></thead><tbody></tbody></table></div></div>
+      <div class="card"><h3>السلف والمشتريات في الشهر</h3><div id="p-items"><div class="muted">—</div></div></div>
+    </section>
+
+    <section id="tab-branch" class="hide">
+      <div class="card"><h3>الفروع ونطاق الموقع</h3>
+        <p class="muted">النطاق بالمتر حول نقطة الفرع. الأفضل إنك تقف جوه الفرع وتدوس «موقعي الحالي» عشان النقطة تبقى مضبوطة.</p>
+      </div>
+      <div id="b-list"></div>
+    </section>
+  </div>
+  <footer>by creative · 01027526300</footer>
+</div>
+
+<div id="modal"><div class="mbox" id="mbox"></div></div>
+<script src="admin.js"></script>
+</body>
+</html>
