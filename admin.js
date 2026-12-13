@@ -1,4 +1,4 @@
-/* حضور مولتينا — admin */
+/* حضور قشطة ورز بلبن — admin */
 (function () {
   'use strict';
   var SB = 'https://rugabyiqwftprwyviixj.supabase.co';
