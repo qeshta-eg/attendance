@@ -48,22 +48,28 @@
     }).catch(gate);
   }
 
+  function showGateMode(mode) {
+    $('login-card').classList.toggle('hide', mode === 'setup');
+    $('setup').classList.toggle('hide', mode !== 'setup');
+  }
+
   function gate() {
     $('gate').classList.remove('hide'); $('app').classList.add('hide');
     $('sub').textContent = 'محتاج تسجيل دخول';
-    rpc('at_bootstrap', { p_username: '', p_pin: '', p_name: '' }).then(function (r) {
-      if (r && r.error === 'input') {
-        $('setup').classList.remove('hide');
-        document.querySelector('#gate .card').classList.add('hide');
-      }
-    }).catch(function () {});
+    showGateMode('login');
+    // No bootstrap probe here: the endpoint reports validation errors for blank
+    // input even when an administrator exists. Default to login; first-run users
+    // can explicitly switch to setup, whose server response guards duplicates.
   }
+
+  $('show-setup').addEventListener('click', function () { showGateMode('setup'); $('su-msg').textContent = ''; });
+  $('show-login').addEventListener('click', function () { showGateMode('login'); $('gerr').textContent = ''; });
 
   $('su-btn').addEventListener('click', function () {
     var u = $('su-user').value.trim(), p = $('su-pin').value.trim(), n = $('su-name').value.trim();
     $('su-msg').textContent = 'بنعمل الحساب...';
     rpc('at_bootstrap', { p_username: u, p_pin: p, p_name: n }).then(function (r) {
-      if (!r || !r.ok) { $('su-msg').textContent = r && r.error === 'already' ? 'في حساب مسؤول بالفعل.' : 'مش اتعمل. تأكد من اليوزر والباسورد (٤ أرقام على الأقل).'; return; }
+      if (!r || !r.ok) { if (r && r.error === 'already') { showGateMode('login'); $('gerr').textContent = 'في حساب مسؤول بالفعل. سجّل دخولك.'; } else { $('su-msg').textContent = 'مش اتعمل. تأكد من اليوزر والباسورد (٤ أرقام على الأقل).'; } return; }
       $('su-msg').textContent = '';
       rpc('at_login', { p_username: u, p_pin: p }).then(function (l) {
         if (l && l.ok) { localStorage.setItem('at-admin', l.token); start(); }
