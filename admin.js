@@ -131,7 +131,7 @@
       var k = c.dataset.b;
       c.querySelector('.b-parse').onclick = function () {
         var pt = coordsFromMaps(c.querySelector('.b-maplink').value.trim()), msg = c.querySelector('.b-mapmsg');
-        if (!pt) { msg.textContent = 'مش قادر أستخرج الإحداثيات من الرابط. استخدم رابط مشاركة كامل فيه إحداثيات.'; return; }
+        if (!pt) { var shortLink = /maps\.app\.goo\.gl|goo\.gl/i.test(c.querySelector('.b-maplink').value); msg.textContent = shortLink ? 'الرابط مختصر. الصق رابط Google Maps الكامل اللي فيه الإحداثيات، أو استخدم «موقعي الحالي».' : 'الرابط لازم يكون رابط Google Maps كامل وفيه الإحداثيات. افتح مشاركة الموقع واختار نسخ الرابط الكامل.'; return; }
         c.querySelector('.b-lat').value = pt[0].toFixed(6); c.querySelector('.b-lon').value = pt[1].toFixed(6);
         c.querySelector('.b-mapopen').href = 'https://www.google.com/maps?q=' + pt[0] + ',' + pt[1];
         msg.textContent = 'تم استخراج الموقع، راجعه على الخريطة قبل الحفظ.';
@@ -304,7 +304,7 @@
           (s.devices ? '<span class="pill p-ok">موبايل ×' + s.devices + '</span>' : '<span class="pill p-warn">مفيش موبايل</span>') + '</td>' +
           '<td><button class="btn ghost sm s-edit" data-id="' + s.id + '">تعديل</button> ' +
           '<button class="btn danger sm s-reset" data-id="' + s.id + '">شيل الموبايل</button> ' +
-          (s.active ? '<button class="btn sm s-whatsapp" style="background:#1faa59;color:white;font-weight:900" data-id="' + s.id + '">واتساب · بيانات الدخول</button>' : '<span class="pill p-bad">موقوف</span>') + '</td></tr>';
+          '<button class="btn sm s-whatsapp" style="background:#1faa59;color:white;font-weight:900" data-id="' + s.id + '">واتساب · بيانات الدخول</button></td></tr>';
       }).join('') || '<tr><td colspan="8" class="muted">مفيش موظفين</td></tr>';
       document.querySelectorAll('.s-edit').forEach(function (b) {
         b.onclick = function () { var s = ss.filter(function (x) { return x.id == b.dataset.id; })[0]; editStaff(s); };
