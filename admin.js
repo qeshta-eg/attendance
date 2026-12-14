@@ -4,6 +4,7 @@
   var SB = 'https://rugabyiqwftprwyviixj.supabase.co';
   var KEY = 'sb_publishable_mtUlQfqLcpEufOnhtjpJWw_rZltHi87';
   var T = null, BR = [];
+  var APP_URL = 'https://qeshta-eg.github.io/attendance/';
 
   function $(id) { return document.getElementById(id); }
   function rpc(fn, args) {
@@ -17,6 +18,21 @@
   function hm(ts) { if (!ts) return '—'; var d = new Date(ts); return d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); }
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function money(v) { return v == null ? '—' : Number(v).toLocaleString('ar-EG'); }
+  function newPin() { var a = new Uint32Array(1); crypto.getRandomValues(a); return String(100000 + (a[0] % 900000)); }
+  function cleanPhone(v) { var n = String(v || '').replace(/\D/g, ''); if (n.slice(0,2)==='00') n=n.slice(2); if (n.slice(0,2)==='01') n='2'+n; return n; }
+  function waLink(phone, name, username, pin) {
+    var text = 'أهلاً ' + name + '، دي بيانات دخولك على تطبيق الحضور والانصراف:\n\nاليوزر: ' + username + '\nالباسورد: ' + pin + '\nرابط التطبيق: ' + APP_URL;
+    return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text);
+  }
+  function coordsFromMaps(raw) {
+    var u; try { u = new URL(raw); } catch(e) { return null; }
+    if (!/(^|\.)google\.[^/]+$|^maps\.app\.goo\.gl$|^goo\.gl$/.test(u.hostname)) return null;
+    var candidates = [u.searchParams.get('q'),u.searchParams.get('query'),u.searchParams.get('ll')];
+    var m = u.href.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/) || u.href.match(/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/);
+    if (m) return [+m[1],+m[2]];
+    for (var i=0;i<candidates.length;i++) { if (!candidates[i]) continue; var c=candidates[i].match(/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/); if(c) return [+c[1],+c[2]]; }
+    return null;
+  }
 
   function token() {
     return localStorage.getItem('mol-dash') || localStorage.getItem('at-admin') || '';
@@ -97,6 +113,8 @@
         '<div class="flex" style="justify-content:space-between"><h3 style="margin:0">' + esc(b.name) + ' <span class="pill p-ok">' + (b.brand === 'rz' ? 'رز بلبن' : 'قشطة') + '</span></h3>' +
         '<span class="muted">' + (b.staff || 0) + ' موظف</span></div>' +
         '<div class="grid" style="margin-top:10px">' +
+        '<div><label class="muted">اسم الفرع</label><input class="b-name" value="' + esc(b.name || '') + '"></div>' +
+        '<div><label class="muted">رابط Google Maps</label><input class="b-maplink" type="url" placeholder="الصق رابط الموقع من خرائط Google"><button type="button" class="btn sm ghost b-parse">استخراج الإحداثيات</button><span class="muted b-mapmsg"></span></div>' +
         '<div><label class="muted">خط العرض</label><input class="b-lat" value="' + (b.lat == null ? '' : b.lat) + '"></div>' +
         '<div><label class="muted">خط الطول</label><input class="b-lon" value="' + (b.lon == null ? '' : b.lon) + '"></div>' +
         '<div><label class="muted">النطاق (متر)</label><input class="b-rad" type="number" value="' + (b.radius_m || 150) + '"></div>' +
@@ -105,11 +123,19 @@
         '</div>' +
         '<div class="flex" style="margin-top:10px">' +
         '<button class="btn sm b-here">موقعي الحالي</button>' +
+        '<a class="btn sm ghost b-mapopen" target="_blank" rel="noopener" href="https://www.google.com/maps?q=' + encodeURIComponent((b.lat == null ? '' : b.lat) + ',' + (b.lon == null ? '' : b.lon)) + '">فتح على Google Maps</a>' +
         '<button class="btn sm ghost b-save">حفظ</button>' +
         '<span class="muted b-msg"></span></div></div>';
     }).join('');
     document.querySelectorAll('#b-list .card').forEach(function (c) {
       var k = c.dataset.b;
+      c.querySelector('.b-parse').onclick = function () {
+        var pt = coordsFromMaps(c.querySelector('.b-maplink').value.trim()), msg = c.querySelector('.b-mapmsg');
+        if (!pt) { msg.textContent = 'مش قادر أستخرج الإحداثيات من الرابط. استخدم رابط مشاركة كامل فيه إحداثيات.'; return; }
+        c.querySelector('.b-lat').value = pt[0].toFixed(6); c.querySelector('.b-lon').value = pt[1].toFixed(6);
+        c.querySelector('.b-mapopen').href = 'https://www.google.com/maps?q=' + pt[0] + ',' + pt[1];
+        msg.textContent = 'تم استخراج الموقع، راجعه على الخريطة قبل الحفظ.';
+      };
       c.querySelector('.b-here').onclick = function () {
         var m = c.querySelector('.b-msg'); m.textContent = 'بنجيب موقعك...';
         navigator.geolocation.getCurrentPosition(function (p) {
@@ -126,7 +152,7 @@
           p_lon: parseFloat(c.querySelector('.b-lon').value) || null,
           p_radius: parseInt(c.querySelector('.b-rad').value, 10) || 150,
           p_start: c.querySelector('.b-start').value || null,
-          p_grace: 15, p_brand: c.querySelector('.b-brand').value
+          p_grace: 15, p_name: c.querySelector('.b-name').value.trim(), p_brand: c.querySelector('.b-brand').value
         }).then(function (r) {
           m.textContent = r && r.ok ? 'اتحفظ' : 'مش اتحفظ';
           loadBranches();
@@ -277,7 +303,8 @@
           '<td>' + (s.active ? '<span class="pill p-ok">شغال</span>' : '<span class="pill p-bad">موقوف</span>') +
           (s.devices ? '<span class="pill p-ok">موبايل ×' + s.devices + '</span>' : '<span class="pill p-warn">مفيش موبايل</span>') + '</td>' +
           '<td><button class="btn ghost sm s-edit" data-id="' + s.id + '">تعديل</button> ' +
-          '<button class="btn danger sm s-reset" data-id="' + s.id + '">شيل الموبايل</button></td></tr>';
+          '<button class="btn danger sm s-reset" data-id="' + s.id + '">شيل الموبايل</button> ' +
+          (s.active ? '<button class="btn sm s-whatsapp" style="background:#1faa59;color:white;font-weight:900" data-id="' + s.id + '">واتساب · بيانات الدخول</button>' : '<span class="pill p-bad">موقوف</span>') + '</td></tr>';
       }).join('') || '<tr><td colspan="8" class="muted">مفيش موظفين</td></tr>';
       document.querySelectorAll('.s-edit').forEach(function (b) {
         b.onclick = function () { var s = ss.filter(function (x) { return x.id == b.dataset.id; })[0]; editStaff(s); };
@@ -286,6 +313,23 @@
         b.onclick = function () {
           if (!confirm('هيتشال الموبايل المربوط بالحساب ويحتاج يفعل من جديد. تكمل؟')) return;
           rpc('at_admin_reset_device', { p_token: T, p_staff_id: Number(b.dataset.id) }).then(loadStaff);
+        };
+      });
+      document.querySelectorAll('.s-whatsapp').forEach(function (b) {
+        b.onclick = function () {
+          var s = ss.filter(function (x) { return x.id == b.dataset.id; })[0];
+          var phone = cleanPhone(s && s.phone);
+          if (!phone) { alert('أضف رقم موبايل الموظف واحفظه أولاً.'); return; }
+          var tab = window.open('about:blank', '_blank');
+          if (!tab) { alert('اسمح بفتح نافذة واتساب من المتصفح ثم جرّب مرة أخرى.'); return; }
+          b.disabled = true; b.textContent = 'بنجهز البيانات...';
+          var pin = newPin();
+          rpc('at_admin_staff_save', { p_token:T, p_id:Number(s.id), p_name:s.name, p_username:s.username, p_pin:pin, p_branch:s.branch_key, p_role:s.role || 'employee', p_active:s.active, p_salary:s.salary, p_phone:s.phone || null, p_photo:null, p_shift_start:s.shift_start || null, p_shift_end:s.shift_end || null, p_shift_hours:s.shift_hours || null, p_day_divisor:s.day_divisor || null, p_late_policy:s.late_policy || null })
+            .then(function(r) {
+              if (!r || !r.ok) { tab.close(); alert('مقدرناش نغيّر الباسورد. حاول تاني.'); return; }
+              tab.location.href = waLink(phone, s.name, s.username, pin);
+            }).catch(function() { tab.close(); alert('النت مش شغال. الباسورد ما اتغيرش.'); })
+            .finally(function() { pin = ''; b.disabled = false; b.textContent = 'واتساب · بيانات الدخول'; });
         };
       });
       document.querySelectorAll('.s-photo').forEach(function (b) {
