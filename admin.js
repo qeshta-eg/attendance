@@ -298,7 +298,7 @@
         hours[r.staff_id] = (hours[r.staff_id] || 0) + h;
       });
       var rows = [['الموظف', 'الفرع', 'أيام الشهر المحتسبة', 'أيام الحضور', 'ساعات بين الحضور والانصراف', 'سلف', 'مشتريات', 'ساعات إضافي', 'خصم']];
-      var totals = [null, 'الإجمالي', 0, 0, 0, 0, 0, 0, 0];
+      var totals = ['الإجمالي', '', 0, 0, 0, 0, 0, 0, 0];
       (payroll.rows || []).forEach(function (x) {
         var divisor = Number(x.day_divisor || payroll.day_divisor || 30);
         var shift = Number(x.shift_hours) || 10;
@@ -387,7 +387,8 @@
           (s.devices ? '<span class="pill p-ok">موبايل ×' + s.devices + '</span>' : '<span class="pill p-warn">مفيش موبايل</span>') + '</td>' +
           '<td><button class="btn ghost sm s-edit" data-id="' + s.id + '">تعديل</button> ' +
           '<button class="btn danger sm s-reset" data-id="' + s.id + '">شيل الموبايل</button> ' +
-          '<button class="btn sm s-whatsapp" style="background:#1faa59;color:white;font-weight:900" data-id="' + s.id + '">واتساب · بيانات الدخول</button></td></tr>';
+          '<button class="btn sm s-whatsapp" style="background:#1faa59;color:white;font-weight:900" data-id="' + s.id + '">واتساب · بيانات الدخول</button>' +
+          (!s.phone ? '<div class="muted" style="color:#ffd0a8">أضف رقم الموبايل أولاً</div>' : '') + '</td></tr>';
       }).join('') || '<tr><td colspan="8" class="muted">مفيش موظفين</td></tr>';
       document.querySelectorAll('.s-edit').forEach(function (b) {
         b.onclick = function () { var s = ss.filter(function (x) { return x.id == b.dataset.id; })[0]; editStaff(s); };
