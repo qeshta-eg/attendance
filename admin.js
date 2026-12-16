@@ -127,6 +127,7 @@
         '<div><label class="muted">النطاق (متر)</label><input class="b-rad" type="number" value="' + (b.radius_m || 150) + '"></div>' +
         '<div><label class="muted">بداية الشغل</label><input class="b-start" type="time" value="' + (b.work_start || '12:00').slice(0, 5) + '"></div>' +
         '<div><label class="muted">البراند</label><select class="b-brand"><option value="qeshta"' + (b.brand !== 'rz' ? ' selected' : '') + '>قشطة</option><option value="rz"' + (b.brand === 'rz' ? ' selected' : '') + '>رز بلبن</option></select></div>' +
+        '<div><label class="muted">خصم مشتريات الموظف %</label><input class="b-pct" type="number" min="0" max="100" step="0.5" value="' + (b.purchase_pct == null ? 10 : b.purchase_pct) + '"></div>' +
         '</div>' +
         '<div class="flex" style="margin-top:10px">' +
         '<button class="btn sm b-here">موقعي الحالي</button>' +
@@ -159,7 +160,8 @@
           p_lon: parseFloat(c.querySelector('.b-lon').value) || null,
           p_radius: parseInt(c.querySelector('.b-rad').value, 10) || 150,
           p_start: c.querySelector('.b-start').value || null,
-          p_grace: 15, p_name: c.querySelector('.b-name').value.trim(), p_brand: c.querySelector('.b-brand').value
+          p_grace: 15, p_name: c.querySelector('.b-name').value.trim(), p_brand: c.querySelector('.b-brand').value,
+          p_purchase_pct: parseFloat(c.querySelector('.b-pct').value) || 0
         }).then(function (r) {
           m.textContent = r && r.ok ? 'اتحفظ' : 'مش اتحفظ';
           loadBranches();
@@ -284,8 +286,30 @@
         };
       });
     });
+    renderPurchases();
   }
 
+
+  function renderPurchases() {
+    rpc('at_admin_purchase_report', { p_token: T, p_month: monthVal() }).then(function (r) {
+      if (!r || !r.ok) return;
+      var bs = (r.branches || []).filter(function (x) { return Number(x.cnt) > 0; });
+      var anchor = $('p-items') ? $('p-items').closest('.card') : null;
+      if (!anchor) return;
+      var host = $('p-purch');
+      if (!host) { host = document.createElement('div'); host.id = 'p-purch'; host.className = 'card'; anchor.insertAdjacentElement('afterend', host); }
+      if (!bs.length) { host.innerHTML = '<h3>مشتريات الموظفين في الشهر</h3><div class="muted">مفيش مشتريات الشهر ده</div>'; return; }
+      var tot = bs.reduce(function (a, x) { a.g += Number(x.gross) || 0; a.n += Number(x.net) || 0; a.d += Number(x.discount) || 0; return a; }, { g: 0, n: 0, d: 0 });
+      host.innerHTML = '<h3>مشتريات الموظفين في الشهر</h3>' +
+        '<div class="muted" style="margin-bottom:8px">قيمة المشتريات بسعر الفرع، وخصم الموظفين هو اللي الفرع بيستحمله.</div>' +
+        '<div style="overflow:auto"><table><thead><tr><th>الفرع</th><th>عدد</th><th>قيمة المشتريات</th><th>خصم الموظفين</th><th>المدفوع من الموظف</th></tr></thead><tbody>' +
+        bs.map(function (x) {
+          return '<tr><td>' + esc(x.name) + '</td><td class="num">' + x.cnt + '</td><td class="num">' + money(x.gross) + '</td><td class="num">' + money(x.discount) + '</td><td class="num">' + money(x.net) + '</td></tr>';
+        }).join('') +
+        '<tr><td><b>الإجمالي</b></td><td></td><td class="num"><b>' + money(tot.g) + '</b></td><td class="num"><b>' + money(tot.d) + '</b></td><td class="num"><b>' + money(tot.n) + '</b></td></tr>' +
+        '</tbody></table></div>';
+    });
+  }
 
   function exportPayrollXlsx() {
     var month = monthVal(), day = month.slice(0, 7), parts = day.split('-'), y = Number(parts[0]), mo = Number(parts[1]);
@@ -374,8 +398,17 @@
       '<div class="field"><label>ملاحظة</label><input id="y-note"></div>' +
       '<div class="flex"><button class="btn" id="y-save">حفظ</button><button class="btn ghost" onclick="document.getElementById(\'modal\').classList.remove(\'on\')">إلغاء</button></div>');
     $('y-save').onclick = function () {
-      rpc('at_admin_pay_save', { p_token: T, p_staff_id: Number(id), p_month: monthVal(), p_kind: $('y-kind').value, p_amount: parseFloat($('y-amt').value) || 0, p_note: $('y-note').value.trim() || null })
-        .then(function () { $('modal').classList.remove('on'); loadPayroll(); });
+      var kind = $('y-kind').value, amt = parseFloat($('y-amt').value) || 0;
+      rpc('at_admin_pay_save', { p_token: T, p_staff_id: Number(id), p_month: monthVal(), p_kind: kind, p_amount: amt, p_note: $('y-note').value.trim() || null })
+        .then(function (r) {
+          $('modal').classList.remove('on');
+          if (kind === 'purchase' && r && r.ok) {
+            var msg = 'اتسجلت مشتريات قيمتها ' + money(r.gross) + ' — الموظف بيدفع ' + money(r.amount);
+            if (Number(r.pct) > 0) msg += ' (خصم ' + r.pct + '% على الفرع)';
+            alert(msg);
+          }
+          loadPayroll();
+        });
     };
   }
 
