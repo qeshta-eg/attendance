@@ -49,8 +49,10 @@
   }
 
   function showGateMode(mode) {
-    $('login-card').classList.toggle('hide', mode === 'setup');
-    $('setup').classList.toggle('hide', mode !== 'setup');
+    var lc = $('login-card');
+    if (lc) lc.classList.toggle('hide', mode === 'setup');
+    var su = $('setup');
+    if (su) su.classList.toggle('hide', mode !== 'setup');
   }
 
   function gate() {
@@ -62,8 +64,10 @@
     // can explicitly switch to setup, whose server response guards duplicates.
   }
 
-  $('show-setup').addEventListener('click', function () { showGateMode('setup'); $('su-msg').textContent = ''; });
-  $('show-login').addEventListener('click', function () { showGateMode('login'); $('gerr').textContent = ''; });
+  var ssEl = $('show-setup');
+  if (ssEl) ssEl.addEventListener('click', function () { showGateMode('setup'); $('su-msg').textContent = ''; });
+  var slEl = $('show-login');
+  if (slEl) slEl.addEventListener('click', function () { showGateMode('login'); $('gerr').textContent = ''; });
 
   $('su-btn').addEventListener('click', function () {
     var u = $('su-user').value.trim(), p = $('su-pin').value.trim(), n = $('su-name').value.trim();
